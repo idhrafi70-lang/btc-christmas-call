@@ -27,10 +27,30 @@ CALL = (
 OUTPUT_PATH = Path("/output/entry.txt")
 
 
+def validate_call(text: str) -> None:
+    """Enforce the bounty gate: the final call must be 1–800 characters
+    and carry real content, not just whitespace."""
+    if not text.strip():
+        raise ValueError("call text must not be whitespace-only")
+    if not 1 <= len(text) <= 800:
+        raise ValueError(f"call text is {len(text)} characters; gate is 1-800")
+
+
+def write_entry(path: Path, text: str) -> int:
+    """Write the final call text to *path*, creating parents as needed.
+
+    Validates the 1–800 character gate first. Returns the number of
+    characters in the call text itself (excluding the trailing newline).
+    """
+    validate_call(text)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + "\n", encoding="utf-8")
+    return len(text)
+
+
 def main() -> None:
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(CALL + "\n", encoding="utf-8")
-    print(f"Wrote {len(CALL)} characters to {OUTPUT_PATH}")
+    chars = write_entry(OUTPUT_PATH, CALL)
+    print(f"Wrote {chars} characters to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
